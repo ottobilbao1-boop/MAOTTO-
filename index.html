@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAOTTO</title>
+  <meta name="theme-color" content="#e8c547" />
+  <meta name="description" content="პროდუქტების ყიდვა-გაყიდვის მართვა" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MAOTTO" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Noto+Sans+Georgian:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f0f13;
+      --bg2: #16161f;
+      --border: #2a2a35;
+      --text: #e8e3d8;
+      --muted: #666680;
+      --yellow: #e8c547;
+      --green: #5ee8a0;
+      --blue: #5eaae8;
+      --red: #e85e5e;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Noto Sans Georgian', 'Space Mono', monospace; min-height: 100vh; overscroll-behavior: none; }
+    
+    /* HEADER */
+    .header { background: var(--bg); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .logo { font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; color: var(--yellow); }
+    .logo span { color: var(--green); }
+    .nav { display: flex; gap: 4px; }
+    .nav-btn { background: none; border: 1px solid transparent; color: var(--muted); padding: 7px 13px; border-radius: 6px; cursor: pointer; font-size: 12px; font-family: 'Noto Sans Georgian', monospace; transition: all 0.15s; }
+    .nav-btn.active { color: var(--yellow); border-color: var(--yellow); background: rgba(232,197,71,0.07); }
+
+    /* MAIN */
+    .main { max-width: 900px; margin: 0 auto; padding: 24px 16px 80px; }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+    @media(min-width:600px){ .stats-grid { grid-template-columns: repeat(4,1fr); } }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+    .stat-value { font-size: 22px; font-weight: 700; font-family: 'Space Mono', monospace; }
+    .c-green { color: var(--green); }
+    .c-yellow { color: var(--yellow); }
+    .c-red { color: var(--red); }
+    .c-blue { color: var(--blue); }
+
+    /* SECTION */
+    .section-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+
+    /* BUTTONS */
+    .btn { border: none; border-radius: 8px; cursor: pointer; font-family: 'Noto Sans Georgian', monospace; font-weight: 600; transition: all 0.15s; }
+    .btn-primary { background: var(--yellow); color: var(--bg); padding: 10px 18px; font-size: 13px; }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-sell { background: rgba(94,232,160,0.15); color: var(--green); border: 1px solid rgba(94,232,160,0.3); padding: 7px 14px; font-size: 12px; }
+    .btn-buy { background: rgba(94,170,232,0.15); color: var(--blue); border: 1px solid rgba(94,170,232,0.3); padding: 7px 14px; font-size: 12px; }
+    .btn-del { background: rgba(232,94,94,0.1); color: var(--red); border: 1px solid rgba(232,94,94,0.2); padding: 7px 11px; font-size: 12px; border-radius: 8px; cursor: pointer; }
+    .btn-cancel { background: #1e1e28; color: var(--muted); border: 1px solid var(--border); padding: 10px 18px; font-size: 13px; border-radius: 8px; cursor: pointer; font-family: 'Noto Sans Georgian', monospace; }
+
+    /* PRODUCT CARDS */
+    .product-list { display: flex; flex-direction: column; gap: 10px; }
+    .product-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; transition: border-color 0.15s; }
+    .product-card.low { border-color: rgba(232,94,94,0.4); }
+    .product-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+    .product-name { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+    .product-cat { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+    .product-bottom { display: flex; align-items: center; justify-content: space-between; }
+    .product-prices { display: flex; gap: 16px; }
+    .price-item { }
+    .price-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 2px; }
+    .price-val { font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+    .badge-low { background: rgba(232,94,94,0.15); color: var(--red); border: 1px solid rgba(232,94,94,0.3); }
+    .badge-ok { background: rgba(94,232,160,0.1); color: var(--green); border: 1px solid rgba(94,232,160,0.2); }
+    .product-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+    /* TRANSACTIONS */
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
+    .tx-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px; display: flex; align-items: center; gap: 12px; }
+    .tx-badge { padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .tx-sell { background: rgba(94,232,160,0.12); color: var(--green); border: 1px solid rgba(94,232,160,0.25); }
+    .tx-buy { background: rgba(94,170,232,0.12); color: var(--blue); border: 1px solid rgba(94,170,232,0.25); }
+    .tx-info { flex: 1; min-width: 0; }
+    .tx-name { font-weight: 600; font-size: 14px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-detail { font-size: 11px; color: var(--muted); }
+    .tx-right { text-align: right; }
+    .tx-total { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 14px; }
+    .tx-profit { font-size: 11px; margin-top: 2px; }
+    .tx-date { font-size: 10px; color: #555570; margin-top: 3px; }
+
+    /* MODAL */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: flex-end; justify-content: center; z-index: 200; padding: 0; }
+    @media(min-width:500px){ .overlay { align-items: center; padding: 20px; } }
+    .modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 18px 18px 0 0; padding: 28px 20px 40px; width: 100%; max-width: 480px; animation: slideUp 0.2s ease; }
+    @media(min-width:500px){ .modal { border-radius: 14px; padding: 28px; } }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--yellow); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .field input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 11px 14px; font-size: 15px; font-family: 'Noto Sans Georgian', monospace; outline: none; transition: border-color 0.15s; -webkit-appearance: none; }
+    .field input:focus { border-color: var(--yellow); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .modal-info { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 11px 14px; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+    .preview { font-size: 13px; color: var(--yellow); margin-bottom: 8px; padding: 8px 12px; background: rgba(232,197,71,0.06); border-radius: 7px; }
+
+    /* ALERT */
+    .alert-bar { background: rgba(232,94,94,0.08); border: 1px solid rgba(232,94,94,0.25); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; font-size: 13px; color: var(--red); }
+
+    /* EMPTY */
+    .empty { text-align: center; padding: 50px 20px; color: #444460; }
+    .empty-icon { font-size: 42px; margin-bottom: 12px; }
+    .empty-text { font-size: 14px; }
+
+    /* NOTIFICATION */
+    .notif { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 20px; z-index: 999; font-size: 13px; white-space: nowrap; animation: fadeIn 0.2s ease; }
+    .notif.success { border-color: rgba(94,232,160,0.5); color: var(--green); }
+    .notif.error { border-color: rgba(232,94,94,0.5); color: var(--red); }
+    @keyframes fadeIn { from { opacity:0; transform: translateX(-50%) translateY(-10px); } to { opacity:1; transform: translateX(-50%) translateY(0); } }
+
+    /* INSTALL BANNER */
+    .install-banner { background: rgba(232,197,71,0.08); border: 1px solid rgba(232,197,71,0.25); border-radius: 10px; padding: 13px 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .install-text { font-size: 13px; color: var(--yellow); }
+    .install-text small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .btn-install { background: var(--yellow); color: var(--bg); border: none; border-radius: 7px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const STORAGE_KEY = "maotto_data";
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  render();
+});
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { products: [], transactions: [] }; }
+  catch { return { products: [], transactions: [] }; }
+}
+function saveData(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function fmt(n) { return parseFloat(n).toFixed(2); }
+function fmtDate(ts) {
+  return new Date(ts).toLocaleDateString('ka-GE', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+}
+
+let state = {
+  data: loadData(),
+  tab: 'dashboard',
+  modal: null,
+  notif: null,
+  form: {}
+};
+
+function notify(msg, type='success') {
+  state.notif = { msg, type };
+  render();
+  setTimeout(() => { state.notif = null; render(); }, 2800);
+}
+
+function setState(patch) { Object.assign(state, patch); render(); }
+
+function addProduct() {
+  const f = state.form;
+  if (!f.name || !f.buyPrice || !f.sellPrice || f.stock === undefined || f.stock === '') return notify('შეავსე ყველა ველი', 'error');
+  const p = { id: genId(), name: f.name, category: f.category || 'სხვა', buyPrice: parseFloat(f.buyPrice), sellPrice: parseFloat(f.sellPrice), stock: parseInt(f.stock), createdAt: Date.now() };
+  state.data.products.push(p);
+  saveData(state.data);
+  setState({ modal: null, form: {} });
+  notify(`"${p.name}" დაემატა`);
+}
+
+function sellProduct() {
+  const f = state.form;
+  const p = state.data.products.find(x => x.id === state.modal.productId);
+  const qty = parseInt(f.qty);
+  if (!qty || qty <= 0) return notify('რაოდენობა არასწორია', 'error');
+  if (qty > p.stock) return notify('მარაგი არ არის საკმარისი', 'error');
+  const revenue = qty * p.sellPrice;
+  const profit = revenue - qty * p.buyPrice;
+  const tx = { id: genId(), type: 'sell', productId: p.id, productName: p.name, qty, price: p.sellPrice, total: revenue, profit, note: f.note || '', date: Date.now() };
+  p.stock -= qty;
+  state.data.transactions.unshift(tx);
+  saveData(state.data);
+  setState({ modal: null, form: {} });
+  notify(`გაიყიდა ${qty} ც. · მოგება: ${fmt(profit)}₾`);
+}
+
+function buyMore() {
+  const f = state.form;
+  const p = state.data.products.find(x => x.id === state.modal.productId);
+  const qty = parseInt(f.qty);
+  const price = parseFloat(f.price) || p.buyPrice;
+  if (!qty || qty <= 0) return notify('რაოდენობა არასწორია', 'error');
+  const tx = { id: genId(), type: 'buy', productId: p.id, productName: p.name, qty, price, total: qty * price, profit: 0, note: f.note || '', date: Date.now() };
+  p.stock += qty;
+  p.buyPrice = price;
+  state.data.transactions.unshift(tx);
+  saveData(state.data);
+  setState({ modal: null, form: {} });
+  notify(`შეძენილია ${qty} ც.`);
+}
+
+function deleteProduct(id) {
+  if (!confirm('პროდუქტი წაიშალოს?')) return;
+  state.data.products = state.data.products.filter(p => p.id !== id);
+  saveData(state.data);
+  render();
+  notify('წაიშალა', 'error');
+}
+
+function updateForm(key, val) { state.form[key] = val; render(); }
+
+function render() {
+  const { data, tab, modal, notif, form } = state;
+  const totalRevenue = data.transactions.filter(t=>t.type==='sell').reduce((s,t)=>s+t.total,0);
+  const totalProfit = data.transactions.filter(t=>t.type==='sell').reduce((s,t)=>s+t.profit,0);
+  const totalSpent = data.transactions.filter(t=>t.type==='buy').reduce((s,t)=>s+t.total,0);
+  const lowStock = data.products.filter(p=>p.stock<=3);
+
+  let html = `
+  <header class="header">
+    <div class="logo">MAO<span>TTO</span></div>
+    <nav class="nav">
+      <button class="nav-btn${tab==='dashboard'?' active':''}" onclick="setState({tab:'dashboard'})">📊</button>
+      <button class="nav-btn${tab==='products'?' active':''}" onclick="setState({tab:'products'})">📦</button>
+      <button class="nav-btn${tab==='history'?' active':''}" onclick="setState({tab:'history'})">📋</button>
+    </nav>
+  </header>
+  <main class="main">
+  `;
+
+  if (notif) html += `<div class="notif ${notif.type}">${notif.msg}</div>`;
+
+  if (deferredPrompt) {
+    html += `<div class="install-banner">
+      <div class="install-text">📲 MAOTTO ჩამოტვირთე<small>ტელეფონზე დაამატე</small></div>
+      <button class="btn-install" onclick="installApp()">დამატება</button>
+    </div>`;
+  }
+
+  if (tab === 'dashboard') {
+    html += `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">შემოსავალი</div><div class="stat-value c-green">${fmt(totalRevenue)}₾</div></div>
+      <div class="stat-card"><div class="stat-label">მოგება</div><div class="stat-value c-yellow">${fmt(totalProfit)}₾</div></div>
+      <div class="stat-card"><div class="stat-label">დახარჯული</div><div class="stat-value c-red">${fmt(totalSpent)}₾</div></div>
+      <div class="stat-card"><div class="stat-label">პროდუქტები</div><div class="stat-value c-blue">${data.products.length}</div></div>
+    </div>`;
+
+    if (lowStock.length > 0) {
+      html += `<div class="alert-bar">⚠️ <strong>დაბალი მარაგი:</strong> ${lowStock.map(p=>p.name).join(', ')}</div>`;
+    }
+
+    html += `<div class="section-title">ბოლო ტრანზაქციები</div>`;
+    if (data.transactions.length === 0) {
+      html += `<div class="empty"><div class="empty-icon">🧾</div><div class="empty-text">ჯერ ტრანზაქცია არ არის</div></div>`;
+    } else {
+      html += `<div class="tx-list">` + data.transactions.slice(0,10).map(tx => `
+        <div class="tx-item">
+          <span class="tx-badge tx-${tx.type}">${tx.type==='sell'?'გაყ.':'შეძ.'}</span>
+          <div class="tx-info">
+            <div class="tx-name">${tx.productName}</div>
+            <div class="tx-detail">${tx.qty} ც. × ${fmt(tx.price)}₾${tx.note?` · ${tx.note}`:''}</div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-total" style="color:${tx.type==='sell'?'var(--green)':'var(--blue)'}">${fmt(tx.total)}₾</div>
+            ${tx.type==='sell'?`<div class="tx-profit" style="color:${tx.profit>=0?'var(--green)':'var(--red)'}">+${fmt(tx.profit)}₾</div>`:''}
+            <div class="tx-date">${fmtDate(tx.date)}</div>
+          </div>
+        </div>`).join('') + `</div>`;
+    }
+  }
+
+  if (tab === 'products') {
+    html += `<div class="section-title">პროდუქტები (${data.products.length})
+      <button class="btn btn-primary" onclick="setState({modal:{type:'add'},form:{}})">+ დამატება</button>
+    </div>`;
+    if (data.products.length === 0) {
+      html += `<div class="empty"><div class="empty-icon">📦</div><div class="empty-text">პროდუქტი არ არის. დაამატე პირველი!</div></div>`;
+    } else {
+      html += `<div class="product-list">` + data.products.map(p => `
+        <div class="product-card${p.stock<=3?' low':''}">
+          <div class="product-top">
+            <div>
+              <div class="product-name">${p.name}</div>
+              <div class="product-cat">${p.category}</div>
+            </div>
+            <span class="badge ${p.stock<=3?'badge-low':'badge-ok'}">${p.stock} ც.</span>
+          </div>
+          <div class="product-bottom">
+            <div class="product-prices">
+              <div class="price-item"><div class="price-label">შეძ.</div><div class="price-val c-blue">${fmt(p.buyPrice)}₾</div></div>
+              <div class="price-item"><div class="price-label">გაყ.</div><div class="price-val c-green">${fmt(p.sellPrice)}₾</div></div>
+              <div class="price-item"><div class="price-label">მოგ.</div><div class="price-val c-yellow">${fmt(p.sellPrice-p.buyPrice)}₾</div></div>
+            </div>
+          </div>
+          <div class="product-actions">
+            <button class="btn btn-sell" onclick="setState({modal:{type:'sell',productId:'${p.id}'},form:{}})">📤 გაყიდვა</button>
+            <button class="btn btn-buy" onclick="setState({modal:{type:'buy',productId:'${p.id}'},form:{}})">📥 შეძენა</button>
+            <button class="btn-del" onclick="deleteProduct('${p.id}')">🗑</button>
+          </div>
+        </div>`).join('') + `</div>`;
+    }
+  }
+
+  if (tab === 'history') {
+    html += `<div class="section-title">ტრანზაქციების ისტორია (${data.transactions.length})</div>`;
+    if (data.transactions.length === 0) {
+      html += `<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">ისტორია ცარიელია</div></div>`;
+    } else {
+      html += `<div class="tx-list">` + data.transactions.map(tx => `
+        <div class="tx-item">
+          <span class="tx-badge tx-${tx.type}">${tx.type==='sell'?'გაყ.':'შეძ.'}</span>
+          <div class="tx-info">
+            <div class="tx-name">${tx.productName}</div>
+            <div class="tx-detail">${tx.qty} ც. × ${fmt(tx.price)}₾${tx.note?` · ${tx.note}`:''}</div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-total" style="color:${tx.type==='sell'?'var(--green)':'var(--blue)'}">${fmt(tx.total)}₾</div>
+            ${tx.type==='sell'?`<div class="tx-profit" style="color:${tx.profit>=0?'var(--green)':'var(--red)'}">მოგ: ${fmt(tx.profit)}₾</div>`:''}
+            <div class="tx-date">${fmtDate(tx.date)}</div>
+          </div>
+        </div>`).join('') + `</div>`;
+    }
+  }
+
+  html += `</main>`;
+
+  // MODALS
+  if (modal) {
+    if (modal.type === 'add') {
+      html += `<div class="overlay" onclick="setState({modal:null,form:{}})">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-title">+ ახალი პროდუქტი</div>
+          <div class="field"><label>სახელი *</label><input placeholder="მაგ. ყავა" value="${form.name||''}" oninput="updateForm('name',this.value)" /></div>
+          <div class="field"><label>კატეგორია</label><input placeholder="მაგ. საკვები" value="${form.category||''}" oninput="updateForm('category',this.value)" /></div>
+          <div class="field-row">
+            <div class="field"><label>შეძ. ფასი (₾) *</label><input type="number" placeholder="0.00" value="${form.buyPrice||''}" oninput="updateForm('buyPrice',this.value)" /></div>
+            <div class="field"><label>გაყ. ფასი (₾) *</label><input type="number" placeholder="0.00" value="${form.sellPrice||''}" oninput="updateForm('sellPrice',this.value)" /></div>
+          </div>
+          <div class="field"><label>მარაგი (ც.) *</label><input type="number" placeholder="0" value="${form.stock||''}" oninput="updateForm('stock',this.value)" /></div>
+          <div class="modal-actions">
+            <button class="btn btn-primary" style="flex:1" onclick="addProduct()">დამატება</button>
+            <button class="btn-cancel" onclick="setState({modal:null,form:{}})">გაუქმება</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (modal.type === 'sell') {
+      const p = data.products.find(x=>x.id===modal.productId);
+      const qty = parseInt(form.qty)||0;
+      html += `<div class="overlay" onclick="setState({modal:null,form:{}})">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-title">📤 გაყიდვა — ${p.name}</div>
+          <div class="modal-info">მარაგი: <strong style="color:var(--text)">${p.stock} ც.</strong> · ფასი: <strong style="color:var(--green)">${fmt(p.sellPrice)}₾</strong></div>
+          <div class="field"><label>რაოდენობა *</label><input type="number" placeholder="1" value="${form.qty||''}" oninput="updateForm('qty',this.value)" /></div>
+          <div class="field"><label>შენიშვნა</label><input placeholder="სურვილისამებრ" value="${form.note||''}" oninput="updateForm('note',this.value)" /></div>
+          ${qty>0?`<div class="preview">სულ: ${fmt(qty*p.sellPrice)}₾ · მოგება: ${fmt(qty*(p.sellPrice-p.buyPrice))}₾</div>`:''}
+          <div class="modal-actions">
+            <button class="btn btn-sell" style="flex:1;padding:10px 18px;font-size:13px" onclick="sellProduct()">გაყიდვა</button>
+            <button class="btn-cancel" onclick="setState({modal:null,form:{}})">გაუქმება</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (modal.type === 'buy') {
+      const p = data.products.find(x=>x.id===modal.productId);
+      const qty = parseInt(form.qty)||0;
+      const price = parseFloat(form.price)||p.buyPrice;
+      html += `<div class="overlay" onclick="setState({modal:null,form:{}})">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-title">📥 შეძენა — ${p.name}</div>
+          <div class="modal-info">არსებული მარაგი: <strong style="color:var(--text)">${p.stock} ც.</strong></div>
+          <div class="field-row">
+            <div class="field"><label>რაოდენობა *</label><input type="number" placeholder="1" value="${form.qty||''}" oninput="updateForm('qty',this.value)" /></div>
+            <div class="field"><label>ფასი (₾)</label><input type="number" placeholder="${p.buyPrice}" value="${form.price||''}" oninput="updateForm('price',this.value)" /></div>
+          </div>
+          <div class="field"><label>შენიშვნა</label><input placeholder="სურვილისამებრ" value="${form.note||''}" oninput="updateForm('note',this.value)" /></div>
+          ${qty>0?`<div class="preview">სულ: ${fmt(qty*price)}₾</div>`:''}
+          <div class="modal-actions">
+            <button class="btn btn-buy" style="flex:1;padding:10px 18px;font-size:13px" onclick="buyMore()">შეძენა</button>
+            <button class="btn-cancel" onclick="setState({modal:null,form:{}})">გაუქმება</button>
+          </div>
+        </div>
+      </div>`;
+    }
+  }
+
+  document.getElementById('app').innerHTML = html;
+}
+
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => { deferredPrompt = null; render(); });
+}
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+render();
+</script>
+</body>
+</html>
